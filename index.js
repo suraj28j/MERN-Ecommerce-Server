@@ -1,0 +1,44 @@
+const express = require('express')
+const dotenv = require('dotenv')
+const mongoose = require("mongoose")
+const coockieParser = require('cookie-parser')
+const cors = require("cors");
+const authRouter = require("./routes/auth/auth-routes")
+
+const app = express()
+dotenv.config({ path: "./.env" })
+
+const PORT = process.env.PORT || 8000
+
+const connectDB = async () => {
+    try {
+        await mongoose.connect(process.env.MONGO_URI)
+        console.log("DB connection established");
+    } catch (error) {
+        console.log("DB connection errorr : ", error);
+    }
+}
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "DELETE", "PUT"],
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization",
+        "Cache-Control",
+        "Expires",
+        "Pragma"
+    ],
+    credentials: true 
+}))
+
+app.use(coockieParser());
+app.use(express.json());
+app.use("/api/auth", authRouter)
+
+connectDB().then(() => {
+    app.listen(PORT)
+    console.log(`Server is running on PORT : ${PORT}`);
+}).catch((error) => {
+    console.log(`ERROR : ${error}`);
+})
