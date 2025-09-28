@@ -4,6 +4,7 @@ const mongoose = require("mongoose")
 const coockieParser = require('cookie-parser')
 const cors = require("cors");
 const authRouter = require("./routes/auth/auth-routes")
+const adminProductRouter = require("./routes/admin/products-routes")
 
 const app = express()
 dotenv.config({ path: "./.env" })
@@ -29,12 +30,13 @@ app.use(cors({
         "Expires",
         "Pragma"
     ],
-    credentials: true 
+    credentials: true
 }))
 
 app.use(coockieParser());
 app.use(express.json());
 app.use("/api/auth", authRouter)
+app.use("/api/admin/products", adminProductRouter);
 
 connectDB().then(() => {
     app.listen(PORT)
