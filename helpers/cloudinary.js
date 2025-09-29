@@ -1,14 +1,12 @@
-const cloudinary = require('cloudinary').v2
+const cloudinary = require('cloudinary').v2;
 const multer = require('multer');
-const streamifier = require('streamifier')
+// const streamifier = require('streamifier')
 
 cloudinary.config({
     cloud_name: "djqnikhav",
     api_key: "381242529641146",
     api_secret: "lRBhFhH2mz2xoSg1qnJ52Fi_HWA"
 })
-
-const storage = new multer.memoryStorage()
 
 // async function imageUploadUtil(file) {
 //     const result = await cloudinary.uploader.upload(file, {
@@ -19,21 +17,17 @@ const storage = new multer.memoryStorage()
 //     return streamifier(file).pipe(result)
 // }
 
-const upload = multer({ storage })
+const storage = new multer.memoryStorage();
 
+async function imageUploadUtil(file) {
+    const result = await cloudinary.uploader.upload(file, {
+        resource_type: "auto",
+    });
+    // console.log("imageUploadUtil Result : ",result);
+    return result;
+}
 
-const imageUploadUtil = (fileBuffer) => {
-    return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-            // { folder: "uploads" }, // optional folder
-            (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-    }
-    );
-    
-    streamifier.createReadStream(fileBuffer).pipe(stream);
-  });
-};
+const upload = multer({ storage });
+upload.single()
 
-module.exports = { imageUploadUtil, upload }
+module.exports = { upload, imageUploadUtil };
