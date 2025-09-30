@@ -8,7 +8,7 @@ const ProductSchema = new mongoose.Schema({
     brand: String,
     price: Number,
     salePrice: Number,
-    totalStack: Number
+    totalStock: Number
 }, { timesstamps: true })
 
 module.exports = mongoose.model("Product", ProductSchema);

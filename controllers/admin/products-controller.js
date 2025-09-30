@@ -2,15 +2,15 @@ const { imageUploadUtil } = require("../../helpers/cloudinary");
 const Product = require("../../models/Product");
 
 const handleImageUpload = async (req, res) => {
-    try {
-        const b64 = Buffer.from(req.file.buffer).toString('base64');
-        const url = "data:" + req.file.mimetype + ";base64," + b64;
-        const result = await imageUploadUtil(url);
-        res.json({ success: true, result })
-    } catch (error) {
-        console.log("Error : ", error);
-        res.json({ success: false, message: "Error occured" })
-    }
+  try {
+    const b64 = Buffer.from(req.file.buffer).toString('base64');
+    const url = "data:" + req.file.mimetype + ";base64," + b64;
+    const result = await imageUploadUtil(url);
+    res.json({ success: true, result })
+  } catch (error) {
+    console.log("Error : ", error);
+    res.json({ success: false, message: "Error occured" })
+  }
 }
 
 
@@ -61,8 +61,10 @@ const fetchAllProducts = async (req, res) => {
 // edit a product
 
 const editProduct = async (req, res) => {
+
   try {
     const { id } = req.params
+
     const {
       image,
       title,
@@ -74,13 +76,21 @@ const editProduct = async (req, res) => {
       totalStock } = req.body
 
     const findProduct = await Product.findById(id)
-    if (findProduct)
+    if (!findProduct)
       return res.status(404).json({ success: false, message: "Product not found" })
 
-    // findProduct.title = title || findProduct.title;
+    findProduct.title = title || findProduct.title;
+    findProduct.description = description || findProduct.description;
+    findProduct.category = category || findProduct.category;
+    findProduct.brand = brand || findProduct.brand;
+    findProduct.price = price === "" ? 0 : price || findProduct.price;
+    findProduct.salePrice = salePrice === "" ? 0 : salePrice || findProduct.salePrice;
+    findProduct.totalStock = totalStock || findProduct.totalStock;
+    findProduct.image = image || findProduct.image;
+    // findProduct.averageReview = averageReview || findProduct.averageReview;
 
-    let data = Product.findByIdAndUpdate(id, { $set: req.body }, { new: true })
-    res.status(200).json({ success: true, data })
+    findProduct.save()
+    res.status(200).json({ success: true, dataz:findProduct })
   } catch (error) {
     console.log("ERROR : ", error);
     res.status(500).json({ success: false, message: "Error Occured" })
