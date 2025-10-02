@@ -5,6 +5,7 @@ const coockieParser = require('cookie-parser')
 const cors = require("cors");
 const authRouter = require("./routes/auth/auth-routes")
 const adminProductRouter = require("./routes/admin/products-routes")
+const shopProductsRouter = require("./routes/shop/products-routes")
 
 const app = express()
 dotenv.config({ path: "./.env" })
@@ -37,6 +38,7 @@ app.use(coockieParser());
 app.use(express.json());
 app.use("/api/auth", authRouter)
 app.use("/api/admin/products", adminProductRouter);
+app.use("/api/shop/products", shopProductsRouter);
 
 connectDB().then(() => {
     app.listen(PORT)
